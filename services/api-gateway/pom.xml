@@ -15,9 +15,10 @@
       <groupId>com.udhaarflow</groupId>
       <artifactId>common-lib</artifactId>
     </dependency>
+    <!-- Gateway is WebFlux-based: do NOT add spring-boot-starter-web here -->
     <dependency>
-      <groupId>org.springframework.boot</groupId>
-      <artifactId>spring-boot-starter-web</artifactId>
+      <groupId>org.springframework.cloud</groupId>
+      <artifactId>spring-cloud-starter-gateway</artifactId>
     </dependency>
     <dependency>
       <groupId>org.springframework.boot</groupId>

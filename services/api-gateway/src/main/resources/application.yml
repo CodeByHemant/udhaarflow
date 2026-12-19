@@ -1,10 +1,36 @@
 spring:
   application:
     name: api-gateway
+  cloud:
+    gateway:
+      routes:
+        - id: auth-service
+          uri: http://localhost:8081
+          predicates: [Path=/api/auth/**]
+        - id: customer-service
+          uri: http://localhost:8082
+          predicates: [Path=/api/customers/**]
+        - id: ledger-service
+          uri: http://localhost:8083
+          predicates: [Path=/api/invoices/**,/api/payments/**,/api/dashboard/**]
+        - id: reminder-service
+          uri: http://localhost:8084
+          predicates: [Path=/api/reminders/**]
+        - id: payment-service
+          uri: http://localhost:8085
+          predicates: [Path=/api/payment-links/**,/webhooks/**]
+        - id: order-service
+          uri: http://localhost:8086
+          predicates: [Path=/api/orders/**,/api/products/**]
+        - id: notification-service
+          uri: http://localhost:8087
+          predicates: [Path=/api/notifications/**]
 server:
   port: 8080
 management:
   endpoints:
     web:
       exposure:
-        include: health,info,metrics
+        include: health,info,metrics,gateway
+# Stage 1 next: JWT validation filter + Redis token-bucket rate limit
+# (gateway starter is in pom.xml; add spring-boot-starter-data-redis-reactive then)
