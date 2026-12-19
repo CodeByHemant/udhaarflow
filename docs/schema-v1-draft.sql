@@ -1,0 +1,11 @@
+CREATE TABLE tenants (id UUID PRIMARY KEY, business_name TEXT NOT NULL, owner_phone TEXT NOT NULL, plan TEXT NOT NULL DEFAULT 'STARTER', created_at TIMESTAMPTZ NOT NULL DEFAULT now());
+CREATE TABLE users (id UUID PRIMARY KEY, tenant_id UUID NOT NULL REFERENCES tenants(id), name TEXT NOT NULL, phone TEXT NOT NULL, password_hash TEXT NOT NULL, role TEXT NOT NULL);
+CREATE TABLE customers (id UUID PRIMARY KEY, tenant_id UUID NOT NULL REFERENCES tenants(id), name TEXT NOT NULL, phone TEXT NOT NULL, credit_limit_paise BIGINT NOT NULL DEFAULT 0, terms_days INT NOT NULL DEFAULT 15);
+CREATE TABLE invoices (id UUID PRIMARY KEY, tenant_id UUID NOT NULL, customer_id UUID NOT NULL REFERENCES customers(id), amount_paise BIGINT NOT NULL, due_date DATE NOT NULL, status TEXT NOT NULL DEFAULT 'OPEN', created_at TIMESTAMPTZ NOT NULL DEFAULT now());
+CREATE TABLE payments (id UUID PRIMARY KEY, tenant_id UUID NOT NULL, invoice_id UUID NOT NULL REFERENCES invoices(id), amount_paise BIGINT NOT NULL, method TEXT NOT NULL, provider_event_id TEXT UNIQUE, paid_at TIMESTAMPTZ NOT NULL DEFAULT now());
+CREATE TABLE reminders (id UUID PRIMARY KEY, tenant_id UUID NOT NULL, invoice_id UUID NOT NULL REFERENCES invoices(id), scheduled_at TIMESTAMPTZ NOT NULL, channel TEXT NOT NULL DEFAULT 'WHATSAPP', status TEXT NOT NULL DEFAULT 'PENDING', approved_by UUID, sent_at TIMESTAMPTZ);
+CREATE TABLE audit_log (id UUID PRIMARY KEY, tenant_id UUID NOT NULL, actor TEXT NOT NULL, action TEXT NOT NULL, entity TEXT NOT NULL, entity_id UUID, metadata_json JSONB, created_at TIMESTAMPTZ NOT NULL DEFAULT now());
+-- Phase 2 online ordering
+CREATE TABLE products (id UUID PRIMARY KEY, tenant_id UUID NOT NULL, sku TEXT NOT NULL, name TEXT NOT NULL, price_paise BIGINT NOT NULL, moq INT NOT NULL DEFAULT 1, in_stock BOOLEAN NOT NULL DEFAULT TRUE, UNIQUE(tenant_id, sku));
+CREATE TABLE orders (id UUID PRIMARY KEY, tenant_id UUID NOT NULL, customer_id UUID NOT NULL REFERENCES customers(id), status TEXT NOT NULL DEFAULT 'PLACED', total_paise BIGINT NOT NULL, invoice_id UUID REFERENCES invoices(id), created_at TIMESTAMPTZ NOT NULL DEFAULT now());
+CREATE TABLE order_items (id UUID PRIMARY KEY, order_id UUID NOT NULL REFERENCES orders(id), product_id UUID NOT NULL REFERENCES products(id), qty INT NOT NULL, unit_price_paise BIGINT NOT NULL);
